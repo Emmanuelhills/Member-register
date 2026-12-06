@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { listPublicMembers } from '@/services/member.service';
 import { getAllSettings } from '@/services/settings.service';
 
@@ -16,5 +16,5 @@ export async function GET(request: Request) {
   const pageSize = Number(searchParams.get('pageSize') || '20');
 
   const data = await listPublicMembers({ q, subUnitId, page, pageSize });
-  return NextResponse.json(data);
+  return NextResponse.json({ ...data, restricted: false });
 }
