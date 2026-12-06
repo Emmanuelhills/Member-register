@@ -13,6 +13,7 @@ const nav = [
   { href: '/admin/email-logs', label: 'Email Logs' },
   { href: '/admin/activity-logs', label: 'Activity Logs' },
   { href: '/admin/administrators', label: 'Administrators' },
+  { href: '/admin/account', label: 'My Account' },
   { href: '/admin/settings', label: 'Settings' },
 ];
 
@@ -56,3 +57,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     </div>
   );
 }
+
+
