@@ -1,4 +1,4 @@
-import {
+﻿import {
   pgTable,
   uuid,
   varchar,
@@ -217,6 +217,46 @@ export const birthdayEmailLogs = pgTable(
   ],
 );
 
+export const adminSessions = pgTable(
+  'admin_sessions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    adminId: uuid('admin_id')
+      .notNull()
+      .references(() => admins.id, { onDelete: 'cascade' }),
+    tokenHash: varchar('token_hash', { length: 128 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    ipHash: text('ip_hash'),
+    userAgent: text('user_agent'),
+  },
+  (t) => [
+    uniqueIndex('admin_sessions_token_hash_unique').on(t.tokenHash),
+    index('admin_sessions_admin_idx').on(t.adminId),
+    index('admin_sessions_expires_idx').on(t.expiresAt),
+  ],
+);
+
+export const adminPasswordResets = pgTable(
+  'admin_password_resets',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    adminId: uuid('admin_id')
+      .notNull()
+      .references(() => admins.id, { onDelete: 'cascade' }),
+    tokenHash: varchar('token_hash', { length: 128 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    ipHash: text('ip_hash'),
+  },
+  (t) => [
+    uniqueIndex('admin_password_resets_token_hash_unique').on(t.tokenHash),
+    index('admin_password_resets_admin_idx').on(t.adminId),
+    index('admin_password_resets_expires_idx').on(t.expiresAt),
+  ],
+);
 export const systemSettings = pgTable(
   'system_settings',
   {
@@ -276,3 +316,8 @@ export type UpdateRequest = typeof updateRequests.$inferSelect;
 export type ActivityLog = typeof activityLogs.$inferSelect;
 export type BirthdayEmailLog = typeof birthdayEmailLogs.$inferSelect;
 export type SystemSetting = typeof systemSettings.$inferSelect;
+export type AdminSession = typeof adminSessions.$inferSelect;
+export type NewAdminSession = typeof adminSessions.$inferInsert;
+export type AdminPasswordReset = typeof adminPasswordResets.$inferSelect;
+
+

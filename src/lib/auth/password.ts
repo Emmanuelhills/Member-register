@@ -8,16 +8,36 @@ const ARGON2_PARAMS = {
   tagLength: 32,
 };
 
+type Argon2Fn = (
+  algorithm: 'argon2id' | 'argon2i' | 'argon2d',
+  options: {
+    message: string;
+    nonce: Buffer;
+    parallelism: number;
+    tagLength: number;
+    memory: number;
+    passes: number;
+  },
+  callback: (err: Error | null, derivedKey: Buffer) => void,
+) => void;
+
+function getArgon2(): Argon2Fn {
+  const fn = (crypto as unknown as { argon2?: Argon2Fn }).argon2;
+  if (!fn) throw new Error('Argon2id is not available in this Node.js runtime.');
+  return fn;
+}
+
 function argon2Hash(password: string, nonce: Buffer): Promise<Buffer> {
+  const argon2 = getArgon2();
   return new Promise((resolve, reject) => {
-    (crypto as any).argon2(ARGON2_PARAMS.algorithm, {
+    argon2(ARGON2_PARAMS.algorithm, {
       message: password,
       nonce,
       parallelism: ARGON2_PARAMS.parallelism,
       tagLength: ARGON2_PARAMS.tagLength,
       memory: ARGON2_PARAMS.memory,
       passes: ARGON2_PARAMS.passes,
-    }, (err: Error | null, derivedKey: Buffer) => {
+    }, (err, derivedKey) => {
       if (err) reject(err);
       else resolve(Buffer.from(derivedKey));
     });
@@ -46,16 +66,17 @@ export async function verifyPassword(password: string, stored: string): Promise<
     const parallelism = Number(pPart?.split('=')[1] || ARGON2_PARAMS.parallelism);
     const nonce = Buffer.from(nonceB64, 'base64');
     const expected = Buffer.from(hashB64, 'base64');
+    const argon2 = getArgon2();
 
     const derived = await new Promise<Buffer>((resolve, reject) => {
-      (crypto as any).argon2('argon2id', {
+      argon2('argon2id', {
         message: password,
         nonce,
         parallelism,
         tagLength: expected.length,
         memory,
         passes,
-      }, (err: Error | null, derivedKey: Buffer) => {
+      }, (err, derivedKey) => {
         if (err) reject(err);
         else resolve(Buffer.from(derivedKey));
       });
