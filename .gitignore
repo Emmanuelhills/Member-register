@@ -38,3 +38,12 @@ Thumbs.db
 
 # Misc
 *.log
+
+# Local logs
+*.log
+npm-install.log
+typecheck.log
+lint.log
+test.log
+build.log
+
