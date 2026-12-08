@@ -1,13 +1,18 @@
 ﻿import { requireAdmin } from '@/lib/auth/guards';
 import { getBirthdayDirectoryData } from '@/services/birthday-directory.service';
+import { runBirthdayJobNowAction, sendBirthdayTestEmailAction } from './actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 function fmt(day: number, month: number) {
   return new Date(2000, month - 1, day).toLocaleString('en-NG', { month: 'long', day: 'numeric' });
 }
 
-export default async function AdminBirthdaysPage() {
+export default async function AdminBirthdaysPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireAdmin();
+  const sp = await searchParams;
   const data = await getBirthdayDirectoryData();
 
   const Section = ({ title, rows }: { title: string; rows: Array<{ id: string; fullName: string; birthDay: number; birthMonth: number; subUnitName: string }> }) => (
@@ -40,6 +45,34 @@ export default async function AdminBirthdaysPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Birthdays</h1>
         <p className="text-muted-foreground">Birthday views use Africa/Lagos date logic (Feb 29 birthdays are celebrated on Feb 28 in non-leap years).</p>
       </div>
+
+      {sp.ok ? <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{sp.ok}</p> : null}
+      {sp.error ? <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{sp.error}</p> : null}
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle className="text-base">Run Birthday Job Now</CardTitle></CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">Manually runs today&apos;s birthday email job using current settings. Duplicate sends are prevented by delivery/idempotency records.</p>
+            <form action={runBirthdayJobNowAction}>
+              <Button type="submit">Run birthday emails now</Button>
+            </form>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle className="text-base">Send Test Birthday Email</CardTitle></CardHeader>
+          <CardContent>
+            <form action={sendBirthdayTestEmailAction} className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="to">Test recipient email</Label>
+                <Input id="to" name="to" type="email" placeholder="you@example.com" required />
+              </div>
+              <Button type="submit" variant="outline">Send test email</Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+
       <div className="grid gap-4 xl:grid-cols-2">
         <Section title="Today" rows={data.today} />
         <Section title="This Week" rows={data.thisWeek} />

@@ -1,4 +1,4 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth/guards';
 import { listAdminMembers, listActiveSubUnits } from '@/services/member-admin.service';
 import { toggleMemberActiveAction } from './actions';
@@ -27,7 +27,10 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
           <h1 className="text-2xl font-semibold tracking-tight">Members</h1>
           <p className="text-muted-foreground">Manage approved member records. Public contact details remain masked on public pages.</p>
         </div>
-        <Button asChild><Link href="/admin/members/new">Add Member</Link></Button>
+        <div className="flex gap-2">
+          <Button asChild variant="outline"><a href="/api/admin/members/export">Export CSV</a></Button>
+          <Button asChild><Link href="/admin/members/new">Add Member</Link></Button>
+        </div>
       </div>
 
       {sp.ok ? <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{sp.ok}</p> : null}
