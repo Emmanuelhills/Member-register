@@ -20,9 +20,8 @@ type RunResult = {
   alreadyHandled: number;
 };
 
-function renderTemplate(template: string, vars: Record<string, string>) {
-  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => vars[k] ?? '');
-}
+import { renderTemplate } from '@/lib/email/template';
+
 
 export async function runBirthdayEmailJob(opts?: { force?: boolean; triggeredByAdminId?: string }): Promise<RunResult> {
   const settings = await getAllSettings();
@@ -152,4 +151,6 @@ export async function runBirthdayEmailJob(opts?: { force?: boolean; triggeredByA
 
   return { ok: true, dateKey, celebrationYear, considered: todays.length, created, sent, failed, skippedNoEmail, alreadyHandled };
 }
+
+
 

@@ -1,21 +1,11 @@
 ﻿import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { db } from '@/db';
 import { birthdayEmailLogs, emailEvents } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { verifySvixSignature } from '@/lib/security/webhook-signature';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-function verifySvixSignature(secret: string, payload: string, headers: { id: string; timestamp: string; signature: string }) {
-  const secretBytes = Buffer.from(secret.startsWith('whsec_') ? secret.slice(6) : secret, 'base64');
-  const signedContent = `${headers.id}.${headers.timestamp}.${payload}`;
-  const expected = crypto.createHmac('sha256', secretBytes).update(signedContent).digest('base64');
-  const sigs = headers.signature.split(' ').map((p) => p.split(',')[1]).filter(Boolean);
-  return sigs.some((sig) => {
-    try { return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected)); } catch { return false; }
-  });
-}
 
 export async function POST(request: Request) {
   const secret = process.env.RESEND_WEBHOOK_SECRET?.trim();
@@ -72,4 +62,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: 'Webhook processing failed.' }, { status: 500 });
   }
 }
-
